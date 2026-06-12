@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Order Workflow - Hệ thống quản lý đơn hàng đại lý</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #172033;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --line: rgba(148, 163, 184, 0.25);
+      --brand: #38bdf8;
+      --brand-2: #a78bfa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #fb7185;
+      --white: #ffffff;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .35);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, .22), transparent 32rem),
+        radial-gradient(circle at top right, rgba(167, 139, 250, .20), transparent 28rem),
+        linear-gradient(180deg, #0f172a 0%, #111827 45%, #0b1020 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(16px);
+      background: rgba(15, 23, 42, .76);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      box-shadow: 0 14px 32px rgba(56, 189, 248, .20);
+      font-size: 22px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      padding: 9px 12px;
+      color: var(--muted);
+      border-radius: 999px;
+      font-size: 14px;
+      transition: .2s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255,255,255,.08);
+      color: var(--white);
+    }
+
+    .hero {
+      padding: 74px 0 34px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, .12);
+      border: 1px solid rgba(56, 189, 248, .24);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(38px, 6vw, 76px);
+      line-height: .98;
+      letter-spacing: -.07em;
+      margin-bottom: 20px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #fff, #bae6fd 45%, #c4b5fd);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 18px;
+      max-width: 690px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .btn {
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      transition: transform .2s ease, background .2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #08111f;
+    }
+
+    .btn-ghost {
+      border-color: rgba(255,255,255,.12);
+      color: var(--text);
+      background: rgba(255,255,255,.06);
+    }
+
+    .hero-card {
+      background: rgba(17, 24, 39, .72);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-card:before {
+      content: "";
+      position: absolute;
+      inset: -80px -80px auto auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, .20);
+      filter: blur(12px);
+    }
+
+    .terminal {
+      background: #070b13;
+      border: 1px solid rgba(148, 163, 184, .18);
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+    }
+
+    .terminal-bar {
+      display: flex;
+      gap: 8px;
+      padding: 14px;
+      background: rgba(255,255,255,.04);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .red { background: #fb7185; }
+    .yellow { background: #fbbf24; }
+    .green { background: #34d399; }
+
+    .terminal-body {
+      padding: 22px;
+      font-family: "Cascadia Code", "Courier New", monospace;
+      color: #a7f3d0;
+      font-size: 14px;
+      white-space: pre-line;
+    }
+
+    section {
+      padding: 58px 0;
+    }
+
+    .section-head {
+      max-width: 780px;
+      margin-bottom: 26px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(30px, 4vw, 48px);
+      letter-spacing: -.05em;
+      line-height: 1.05;
+      margin-bottom: 12px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 20px;
+      padding: 20px;
+      min-height: 150px;
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      background: rgba(56, 189, 248, .14);
+      color: #bae6fd;
+      font-size: 22px;
+    }
+
+    .card h3 {
+      margin-bottom: 8px;
+      font-size: 17px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .workflow-wrap {
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .swimlane {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+
+    .lane-title {
+      background: linear-gradient(135deg, rgba(56,189,248,.18), rgba(167,139,250,.14));
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 900;
+      color: var(--white);
+      padding: 16px;
+    }
+
+    .lane-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .step {
+      background: rgba(15, 23, 42, .74);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      padding: 16px;
+      position: relative;
+      min-height: 108px;
+    }
+
+    .step .num {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #07111f;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .step span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .step:after {
+      content: "→";
+      position: absolute;
+      right: -13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--brand);
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .lane-steps .step:last-child:after {
+      display: none;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .timeline-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #06111f;
+      display: grid;
+      place-items: center;
+      font-weight: 950;
+      box-shadow: 0 10px 30px rgba(56,189,248,.17);
+    }
+
+    .timeline-content {
+      padding: 18px;
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 20px;
+    }
+
+    .timeline-content h3 {
+      margin-bottom: 8px;
+    }
+
+    .timeline-content p {
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .logic-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color: #dbeafe;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .compare-card {
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .compare-card h3 {
+      padding: 18px 20px;
+      background: rgba(255,255,255,.06);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .compare-card ul {
+      padding: 18px 24px 22px 38px;
+      color: var(--muted);
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .demo-card {
+      background: #07111f;
+      border: 1px solid rgba(148, 163, 184, .20);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .demo-card h3 {
+      padding: 16px 18px;
+      background: rgba(255,255,255,.05);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+
+    .demo-card pre {
+      padding: 18px;
+      overflow: auto;
+      color: #a7f3d0;
+      font-family: "Cascadia Code", "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .qa {
+      display: grid;
+      gap: 12px;
+    }
+
+    details {
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      padding: 16px 18px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    details p {
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .footer {
+      padding: 40px 0;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .comparison,
+      .demo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .swimlane {
+        grid-template-columns: 1fr;
+      }
+
+      .lane-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .step:after {
+        content: "↓";
+        right: 50%;
+        top: auto;
+        bottom: -22px;
+        transform: translateX(50%);
+      }
+
+      .lane-steps .step:last-child:after {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 46px;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+        color: black;
+      }
+      .nav, .hero-actions {
+        display: none;
+      }
+      .card, .workflow-wrap, .timeline-content, .compare-card, details, .demo-card {
+        break-inside: avoid;
+        border: 1px solid #ddd;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-logo">📦</span>
+        <span>Agent Order Workflow</span>
+      </a>
+      <div class="nav-links">
+        <a href="#overview">Tổng quan</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#features">Chức năng</a>
+        <a href="#compare">Giải pháp</a>
+        <a href="#demo">Chạy thử</a>
+        <a href="#qa">Phản biện</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <header class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">✨ Mini Project Python · Quản lý đơn hàng đại lý</div>
+          <h1><span class="gradient-text">Luồng hoạt động hệ thống</span><br/></h1>
+          <p>
+            Website này mô tả quy trình từ lúc đại lý đặt hàng, nhân viên tạo đơn,
+            cập nhật thanh toán, đến báo cáo doanh thu và chiết khấu cuối ngày.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#workflow">Xem workflow</a>
+            <a class="btn btn-ghost" href="#demo">Kịch bản chạy thử</a>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="terminal-body">QUẢN LÝ ĐƠN HÀNG - AGENT ORDER
+
+1. Xem danh sách đơn hàng hiện có
+2. Tạo mới đơn hàng đại lý
+3. Cập nhật trạng thái thanh toán
+4. Tính tổng doanh thu & Chiết khấu
+5. Thoát chương trình
+
+Mục tiêu thực tế:
+Theo dõi đơn hàng, công nợ, doanh thu
+và chiết khấu cho đại lý.</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="overview">
+      <div class="container">
+        <div class="section-head">
+          <h2>Tại sao hệ thống này cần trong thực tế?</h2>
+          <p>
+            Với các tổng kho bán hàng cho đại lý, nếu chỉ nhận đơn qua điện thoại hoặc tin nhắn,
+            dữ liệu rất dễ thất lạc. Hệ thống giúp chuẩn hóa quy trình ghi nhận đơn hàng,
+            theo dõi thanh toán và báo cáo tài chính.
+          </p>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <div class="card-icon">🧾</div>
+            <h3>Ghi nhận đơn hàng</h3>
+            <p>Tạo mã đơn, tên đại lý, giá trị đơn và trạng thái thanh toán rõ ràng.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🔎</div>
+            <h3>Kiểm soát trùng mã</h3>
+            <p>Tránh tình trạng một mã đơn bị nhập hai lần gây sai lệch dữ liệu.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">💳</div>
+            <h3>Theo dõi thanh toán</h3>
+            <p>Phân biệt đơn đã thanh toán và chưa thanh toán để quản lý công nợ.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📊</div>
+            <h3>Báo cáo doanh thu</h3>
+            <p>Chỉ tính doanh thu thực tế từ các đơn đã Paid, sau đó tính chiết khấu.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="container">
+        <div class="section-head">
+          <h2>Workflow tổng thể theo vai trò</h2>
+          <p>
+            Đây là luồng hoạt động dễ nói khi thuyết trình: mỗi vai trò làm một phần,
+            hệ thống kiểm tra và cập nhật dữ liệu ở giữa.
+          </p>
+        </div>
+
+        <div class="workflow-wrap">
+          <div class="swimlane">
+            <div class="lane-title">Đại lý</div>
+            <div class="lane-steps">
+              <div class="step">
+                <span class="num">1</span>
+                <strong>Gửi yêu cầu đặt hàng</strong>
+                <span>Đại lý cung cấp mã đơn, tên đại lý và giá trị đơn hàng.</span>
+              </div>
+              <div class="step">
+                <span class="num">2</span>
+                <strong>Chờ xác nhận</strong>
+                <span>Đơn mới được ghi nhận với trạng thái Unpaid.</span>
+              </div>
+              <div class="step">
+                <span class="num">3</span>
+                <strong>Thanh toán</strong>
+                <span>Đại lý chuyển khoản hoặc hoàn tất thanh toán cho tổng kho.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="swimlane">
+            <div class="lane-title">Nhân viên vận hành</div>
+            <div class="lane-steps">
+              <div class="step">
+                <span class="num">4</span>
+                <strong>Tạo đơn hàng</strong>
+                <span>Nhập thông tin vào hệ thống, kiểm tra mã trùng và dữ liệu rỗng.</span>
+              </div>
+              <div class="step">
+                <span class="num">5</span>
+                <strong>Xem danh sách</strong>
+                <span>Theo dõi đơn nào đã Paid, đơn nào còn Unpaid.</span>
+              </div>
+              <div class="step">
+                <span class="num">6</span>
+                <strong>Cập nhật thanh toán</strong>
+                <span>Khi nhận tiền, chuyển trạng thái từ Unpaid sang Paid.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="swimlane">
+            <div class="lane-title">Hệ thống</div>
+            <div class="lane-steps">
+              <div class="step">
+                <span class="num">7</span>
+                <strong>Validate dữ liệu</strong>
+                <span>Không cho mã trùng, tên rỗng, số tiền sai kiểu hoặc nhỏ hơn 0.</span>
+              </div>
+              <div class="step">
+                <span class="num">8</span>
+                <strong>Cập nhật List</strong>
+                <span>Thêm đơn hoặc đổi trạng thái trực tiếp trên danh sách gốc.</span>
+              </div>
+              <div class="step">
+                <span class="num">9</span>
+                <strong>Tính doanh thu</strong>
+                <span>Lọc các đơn Paid, cộng tổng tiền và trả về Tuple kết quả.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="swimlane">
+            <div class="lane-title">Quản lý</div>
+            <div class="lane-steps">
+              <div class="step">
+                <span class="num">10</span>
+                <strong>Xem báo cáo</strong>
+                <span>Biết doanh thu thực tế cuối ngày từ các đơn đã thanh toán.</span>
+              </div>
+              <div class="step">
+                <span class="num">11</span>
+                <strong>Xét chiết khấu</strong>
+                <span>Nếu doanh thu từ 100 triệu trở lên, áp dụng chiết khấu 5%.</span>
+              </div>
+              <div class="step">
+                <span class="num">12</span>
+                <strong>Ra quyết định</strong>
+                <span>Đánh giá hiệu quả bán hàng và công nợ của đại lý.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Giải thích chức năng theo logic, không đọc code</h2>
+          <p>
+            Khi thuyết trình, hãy nói theo nghiệp vụ trước, sau đó mới nói code hỗ trợ nghiệp vụ đó bằng cách nào.
+          </p>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-badge">1</div>
+            <div class="timeline-content">
+              <h3>Xem danh sách đơn hàng</h3>
+              <p>Nhân viên cần nhìn nhanh toàn bộ đơn hàng hiện có. Nếu danh sách rỗng, hệ thống thông báo ngay thay vì in bảng trống.</p>
+              <div class="logic-list">
+                <span class="pill">Kiểm tra danh sách rỗng</span>
+                <span class="pill">Duyệt List</span>
+                <span class="pill">In bảng bằng f-string</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-badge">2</div>
+            <div class="timeline-content">
+              <h3>Tạo mới đơn hàng đại lý</h3>
+              <p>Đại lý có thể đặt hàng trực tiếp. Nhân viên nhập thông tin, hệ thống kiểm tra mã đơn không trùng, số tiền hợp lệ, rồi tạo đơn với trạng thái Unpaid.</p>
+              <div class="logic-list">
+                <span class="pill">Validate mã đơn</span>
+                <span class="pill">Validate tên đại lý</span>
+                <span class="pill">try-except số tiền</span>
+                <span class="pill">append vào List</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-badge">3</div>
+            <div class="timeline-content">
+              <h3>Cập nhật trạng thái thanh toán</h3>
+              <p>Khi đại lý thanh toán, nhân viên tìm mã đơn. Nếu đơn đang Unpaid thì đổi sang Paid. Nếu đã Paid thì báo lỗi để tránh cập nhật trùng.</p>
+              <div class="logic-list">
+                <span class="pill">Tìm theo id</span>
+                <span class="pill">Kiểm tra Paid/Unpaid</span>
+                <span class="pill">Cập nhật dictionary</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-badge">4</div>
+            <div class="timeline-content">
+              <h3>Tính doanh thu và chiết khấu</h3>
+              <p>Hệ thống chỉ cộng các đơn Paid vì đây là tiền đã thu thật. Nếu doanh thu từ 100 triệu trở lên thì đại lý được chiết khấu 5%.</p>
+              <div class="logic-list">
+                <span class="pill">Lọc trạng thái Paid</span>
+                <span class="pill">Cộng doanh thu</span>
+                <span class="pill">Return Tuple</span>
+                <span class="pill">In ở nơi gọi hàm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section id="demo">
+      <div class="container">
+        <div class="section-head">
+          <h2>Kịch bản chạy thử khi thuyết trình</h2>
+          <p>
+            Mỗi phần giải thích nên đi kèm chạy thử. Dưới đây là các tình huống nên demo.
+          </p>
+        </div>
+
+        <div class="demo-grid">
+          <div class="demo-card">
+            <h3>Demo tạo đơn mới</h3>
+            <pre>Chọn chức năng: 2
+Nhập mã đơn hàng: HD04
+Nhập tên đại lý: Dai ly Phuoc Loc
+Nhập giá trị đơn hàng: 30000000
+
+Kết quả:
+[Thành công]: Đơn hàng HD04 đã được tạo thành công!
+Trạng thái mặc định: Unpaid</pre>
+          </div>
+
+          <div class="demo-card">
+            <h3>Demo cập nhật thanh toán</h3>
+            <pre>Chọn chức năng: 3
+Nhập mã đơn hàng cần cập nhật: HD02
+
+Kết quả:
+Tìm thấy đơn hàng của: Tap Hoa Minh Thu
+[Thành công]: Đơn hàng HD02 đã được cập nhật trạng thái ĐÃ THANH TOÁN!</pre>
+          </div>
+
+          <div class="demo-card">
+            <h3>Demo báo cáo tài chính</h3>
+            <pre>Chọn chức năng: 4
+
+Kết quả:
++ Tổng doanh thu thực tế: 120,000,000 VND
++ Tỷ lệ chiết khấu áp dụng: 5%
++ Số tiền chiết khấu đại lý nhận lại: 6,000,000 VND</pre>
+          </div>
+
+          <div class="demo-card">
+            <h3>Demo lỗi trùng mã</h3>
+            <pre>Chọn chức năng: 2
+Nhập mã đơn hàng: HD01
+
+Kết quả:
+[Lỗi]: Mã đơn hàng này đã tồn tại trong hệ thống! (ERR-01)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Agent Order Management · Website workflow thuyết trình mini project Python
+    </div>
+  </footer>
+</body>
+</html>
